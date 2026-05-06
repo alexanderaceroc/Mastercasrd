@@ -1,0 +1,131 @@
+Storytelling Marcas = 
+VAR TablaBase =
+    SUMMARIZE(
+        view_datacompetitive,
+        view_datacompetitive[marca_agrupada],
+        "InvTotal",   SUM(view_datacompetitive[inv_neta_usd]),
+        "InvAnterior",
+            CALCULATE(
+                SUM(view_datacompetitive[inv_neta_usd]),
+                FILTER(
+                    ALL(view_datacompetitive[anio]),
+                    view_datacompetitive[anio] = MAX(view_datacompetitive[anio]) - 1
+                )
+            ),
+        "MedioPrincipal",
+            CALCULATE(
+                FIRSTNONBLANK(
+                    view_datacompetitive[medio],
+                    1
+                ),
+                TOPN(
+                    1,
+                    SUMMARIZE(
+                        view_datacompetitive,
+                        view_datacompetitive[medio],
+                        "SubInv", SUM(view_datacompetitive[inv_neta_usd])
+                    ),
+                    [SubInv], DESC
+                )
+            )
+    )
+
+VAR InvGlobal =
+    CALCULATE(SUM(view_datacompetitive[inv_neta_usd]), ALL(view_datacompetitive[marca_agrupada]))
+
+VAR TablaConMetricas =
+    ADDCOLUMNS(
+        TablaBase,
+        "Share",      DIVIDE([InvTotal], InvGlobal, 0),
+        "Variacion",  DIVIDE([InvTotal] - [InvAnterior], [InvAnterior], 0)
+    )
+
+VAR Top5 =
+    TOPN(5, FILTER(TablaConMetricas, [InvTotal] > 0), [InvTotal], DESC)
+
+VAR BenchmarkShare =
+    DIVIDE(1, COUNTROWS(FILTER(TablaConMetricas, [InvTotal] > 0)), 0)
+
+// ─── Header ───────────────────────────────────────────────
+VAR Header =
+    "<div style='margin-bottom:16px; padding-bottom:12px;
+        border-bottom:2px solid #185FA5;'>
+        <div style='font-size:12px; font-weight:700; color:#0C447C; margin-bottom:6px;'>
+            TOP 5 · MARCAS POR INVERSIÓN
+        </div>
+        <div style='font-size:10px; color:#4B5563;'>
+            Ranking por inversión neta USD · todas las categorías y medios
+        </div>
+    </div>"
+
+// ─── Benchmark context ─────────────────────────────────────
+VAR Contexto =
+    "<div style='font-size:10px; color:#1F2937; margin-bottom:14px;
+        padding:10px; background:#F3F4F6; border-radius:4px;'>
+        <strong>Benchmark:</strong> Share equitativo del mercado es "
+        & FORMAT(BenchmarkShare, "0.0%") &
+    "</div>"
+
+// ─── Ranking list ─────────────────────────────────────────
+VAR Ranking =
+    CONCATENATEX(
+        TOPN(5, Top5, [InvTotal], DESC),
+        VAR Tier =
+            SWITCH(TRUE(),
+                [Share] >= 0.20, "LÍDER",
+                [Share] >= 0.10, "RELEVANTE",
+                "NICHO"
+            )
+        VAR ColorBorde =
+            SWITCH(TRUE(),
+                [Share] >= 0.20, "#185FA5",
+                [Share] >= 0.10, "#0F6E56",
+                "#854F0B"
+            )
+        VAR TendenciaIcono =
+            IF([Variacion] >= 0, "▲ +" & FORMAT([Variacion], "0.0%"), "▼ " & FORMAT([Variacion], "0.0%"))
+        VAR ColorTendencia =
+            IF([Variacion] >= 0, "#0F6E56", "#A32D2D")
+        VAR Pos = RANKX(Top5, [InvTotal], , DESC)
+        RETURN
+        "<div style='background:#FFFFFF; padding:12px; margin:8px 0;
+            border-left:4px solid " & ColorBorde & ";
+            border-radius:4px; box-shadow:0 1px 3px rgba(0,0,0,.08);'>
+
+            <div style='display:flex; align-items:center; gap:12px; margin-bottom:6px;'>
+                <span style='font-size:11px; font-weight:700; color:#6B7280; min-width:20px;'>
+                    #" & Pos & "</span>
+                <span style='font-size:17px; font-weight:700; color:" & ColorBorde & "; min-width:60px;'>"
+                    & FORMAT([InvTotal], "$#,##0,,M") &
+                "</span>
+                <span style='font-size:10px; font-weight:600; color:" & ColorBorde & ";
+                    padding:2px 7px; background:" & ColorBorde & "18; border-radius:3px;'>"
+                    & Tier &
+                "</span>
+            </div>
+
+            <div style='font-size:12px; font-weight:600; color:#111827; margin-bottom:7px;'>"
+                & [marca_agrupada] &
+            "</div>
+
+            <div style='font-size:10px; color:#4B5563; line-height:1.6;'>
+                <span>Share: <strong style='color:#1F2937;'>"
+                    & FORMAT([Share], "0.0%") &
+                "</strong></span> ·
+                <span>Medio: <strong style='color:#1F2937;'>" & [MedioPrincipal] & "</strong></span> ·
+                <span style='color:" & ColorTendencia & "; font-weight:600;'>"
+                    & TendenciaIcono &
+                " vs año ant.</span>
+            </div>
+        </div>",
+        "",
+        [InvTotal], DESC
+    )
+
+RETURN
+"<div style='font-family:-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif;
+    font-size:10px; line-height:1.6; padding:16px;
+    background:#FAFAFA; border-radius:6px; border:1px solid #E5E7EB;'>" &
+    Header & Contexto &
+    "<div>" & Ranking & "</div>" &
+"</div>"

@@ -1,0 +1,372 @@
+Carousel_InvPublicitaria = 
+/* ============================================
+   Carousel - Inversión Publicitaria
+   Versión: 1.0
+   Descripción: Carrusel con 2 análisis de
+   inversión publicitaria competitiva
+   ============================================ */
+
+-- ========== EVALUAR MEDIDAS PRIMERO ==========
+
+-- Story 1: Inversión por País (Tarjetas de Crédito)
+VAR Story1_Content = [Storytelling InvPublicitaria]
+
+-- Story 2: Top 5 Marcas por Inversión
+VAR Story2_Content = [Storytelling Marcas]
+
+-- ========== CREAR TABLA CON VALORES EVALUADOS ==========
+VAR StoriesData = 
+    DATATABLE(
+        "StoryID", INTEGER,
+        "StoryTitle", STRING,
+        "StoryIcon", STRING,
+        "StoryColor", STRING,
+        {
+            {1, "Inversión por País", "💳", "#1A56DB"},
+            {2, "Top 5 Marcas", "🏢", "#185FA5"}
+        }
+    )
+
+-- ========== AÑADIR CONTENIDO EVALUADO ==========
+VAR StoriesWithContent = 
+    ADDCOLUMNS(
+        StoriesData,
+        "Content",
+        SWITCH(
+            [StoryID],
+            1, Story1_Content,
+            2, Story2_Content,
+            ""
+        )
+    )
+
+VAR CarouselID = "carousel_" & RANDBETWEEN(1000, 9999)
+
+-- ========== GENERACIÓN DEL HTML ==========
+RETURN
+"
+<div class='carousel-container' id='" & CarouselID & "'>
+  
+  <!-- ========== ESTILOS CSS ========== -->
+  <style>
+    .carousel-container {
+      font-family: 'Inter', 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+      width: 100%;
+      max-width: 700px;
+      margin: 0 auto;
+      position: relative;
+      overflow: hidden;
+      border-radius: 16px;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.08), 0 2px 8px rgba(0, 0, 0, 0.04);
+      background: #ffffff;
+      border: 1px solid rgba(0, 0, 0, 0.06);
+    }
+
+    .carousel-header {
+      background: #0C447C;
+      padding: 20px 28px;
+      color: white;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .carousel-header::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: linear-gradient(135deg, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0) 100%);
+      pointer-events: none;
+    }
+
+    .carousel-main-title {
+      font-size: 1.25em;
+      font-weight: 700;
+      margin-bottom: 6px;
+      letter-spacing: -0.02em;
+      position: relative;
+      z-index: 1;
+    }
+
+    .carousel-subtitle {
+      font-size: 0.8em;
+      opacity: 0.85;
+      font-weight: 400;
+      letter-spacing: 0.01em;
+      position: relative;
+      z-index: 1;
+    }
+
+    .carousel-wrapper {
+      display: flex;
+      transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+      min-height: 378px;
+      background: #fafafa;
+    }
+
+    .carousel-slide {
+      min-width: 100%;
+      box-sizing: border-box;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      background: #ffffff;
+    }
+
+    .slide-tab-header {
+      background: linear-gradient(to bottom, #f8fafc, #ffffff);
+      padding: 16px 28px;
+      border-bottom: 1px solid #e2e8f0;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      position: relative;
+    }
+
+    .slide-tab-header::after {
+      content: '';
+      position: absolute;
+      bottom: -1px;
+      left: 28px;
+      width: 60px;
+      height: 3px;
+      background: var(--accent-color, #1A56DB);
+      border-radius: 2px 2px 0 0;
+    }
+
+    .slide-icon {
+      font-size: 26px;
+      filter: drop-shadow(0 2px 6px rgba(0,0,0,0.12));
+    }
+
+    .slide-title {
+      font-size: 1em;
+      font-weight: 600;
+      color: #0f172a;
+      letter-spacing: -0.01em;
+    }
+
+    .slide-content {
+      padding: 28px;
+      overflow-y: auto;
+      max-height: 432px;
+      flex: 1;
+      background: #ffffff;
+    }
+
+    .carousel-controls {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 16px 28px;
+      background: #f8fafc;
+      border-top: 1px solid #e2e8f0;
+    }
+
+    .carousel-nav-section {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .carousel-btn {
+      background: #ffffff;
+      color: #334155;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      width: 40px;
+      height: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.25s ease;
+      font-size: 22px;
+      font-weight: 600;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+      user-select: none;
+    }
+
+    .carousel-btn:hover {
+      background: #0C447C;
+      color: #ffffff;
+      border-color: #0C447C;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(12, 68, 124, 0.25);
+    }
+
+    .carousel-btn:active {
+      transform: translateY(0);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+    }
+
+    .carousel-indicators {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .indicator {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #cbd5e1;
+      cursor: pointer;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      border: 2px solid transparent;
+    }
+
+    .indicator:hover {
+      background: #94a3b8;
+      transform: scale(1.25);
+    }
+
+    .indicator.active {
+      background: #0C447C;
+      width: 32px;
+      border-radius: 4px;
+      border-color: #0C447C;
+    }
+
+    .slide-counter {
+      font-size: 0.8em;
+      color: #475569;
+      font-weight: 600;
+      padding: 6px 14px;
+      background: #ffffff;
+      border-radius: 20px;
+      border: 1px solid #e2e8f0;
+      letter-spacing: 0.02em;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+    }
+
+    .slide-content::-webkit-scrollbar { width: 8px; }
+    .slide-content::-webkit-scrollbar-track { background: #f1f5f9; border-radius: 4px; }
+    .slide-content::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+    .slide-content::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateX(20px); }
+      to   { opacity: 1; transform: translateX(0); }
+    }
+
+    .carousel-slide.active .slide-content {
+      animation: slideIn 0.5s ease-out;
+    }
+
+    @media (max-width: 768px) {
+      .carousel-container { max-width: 100%; border-radius: 0; }
+      .slide-content { padding: 20px; }
+      .carousel-controls { padding: 12px 20px; }
+    }
+  </style>
+
+  <!-- Header Principal -->
+  <div class='carousel-header'>
+    <div class='carousel-main-title'>📊 Competitive Intelligence Dashboard</div>
+    <div class='carousel-subtitle'>Análisis de inversión publicitaria · Tarjetas de Crédito</div>
+  </div>
+
+  <!-- Carrusel Wrapper -->
+  <div class='carousel-wrapper'>
+    " & 
+    CONCATENATEX(
+        StoriesWithContent,
+        "<div class='carousel-slide' data-story-id='" & [StoryID] & "'>
+          <div class='slide-tab-header' style='--accent-color: " & [StoryColor] & ";'>
+            <div class='slide-icon'>" & [StoryIcon] & "</div>
+            <div class='slide-title'>" & [StoryTitle] & "</div>
+          </div>
+          <div class='slide-content'>
+            " & [Content] & "
+          </div>
+        </div>",
+        "",
+        [StoryID], ASC
+    ) & "
+  </div>
+
+  <!-- Controles -->
+  <div class='carousel-controls'>
+    <div class='carousel-nav-section'>
+      <button class='carousel-btn' data-action='prev' title='Análisis anterior'>‹</button>
+    </div>
+    
+    <div class='carousel-indicators'></div>
+    
+    <div class='carousel-nav-section'>
+      <div class='slide-counter'>
+        <span class='current-slide'>1</span> / <span class='total-slides'>2</span>
+      </div>
+      <button class='carousel-btn' data-action='next' title='Siguiente análisis'>›</button>
+    </div>
+  </div>
+
+  <!-- JavaScript -->
+  <script>
+    (function() {
+      const container = document.getElementById('" & CarouselID & "');
+      const wrapper = container.querySelector('.carousel-wrapper');
+      const slides = wrapper.querySelectorAll('.carousel-slide');
+      const totalSlides = slides.length;
+      const indicatorsContainer = container.querySelector('.carousel-indicators');
+      const buttons = container.querySelectorAll('.carousel-btn');
+      const currentSlideSpan = container.querySelector('.current-slide');
+      const totalSlidesSpan = container.querySelector('.total-slides');
+      
+      let currentSlide = 0;
+
+      totalSlidesSpan.textContent = totalSlides;
+
+      for (let i = 0; i < totalSlides; i++) {
+        const indicator = document.createElement('div');
+        indicator.className = 'indicator' + (i === 0 ? ' active' : '');
+        indicator.setAttribute('data-slide', i);
+        indicator.setAttribute('title', 'Análisis ' + (i + 1));
+        indicatorsContainer.appendChild(indicator);
+      }
+
+      function updateCarousel() {
+        wrapper.style.transform = 'translateX(' + (-currentSlide * 100) + '%)';
+        currentSlideSpan.textContent = currentSlide + 1;
+        indicatorsContainer.querySelectorAll('.indicator').forEach((ind, idx) => {
+          ind.className = 'indicator' + (idx === currentSlide ? ' active' : '');
+        });
+        slides.forEach((slide, idx) => {
+          slide.classList.toggle('active', idx === currentSlide);
+        });
+      }
+
+      function nextSlide() { currentSlide = (currentSlide + 1) % totalSlides; updateCarousel(); }
+      function prevSlide() { currentSlide = (currentSlide - 1 + totalSlides) % totalSlides; updateCarousel(); }
+
+      buttons.forEach(btn => {
+        btn.addEventListener('click', function(e) {
+          e.preventDefault();
+          e.stopPropagation();
+          this.getAttribute('data-action') === 'next' ? nextSlide() : prevSlide();
+        });
+      });
+
+      indicatorsContainer.addEventListener('click', function(e) {
+        if (e.target.classList.contains('indicator')) {
+          currentSlide = parseInt(e.target.getAttribute('data-slide'));
+          updateCarousel();
+        }
+      });
+
+      document.addEventListener('keydown', function(e) {
+        if (container.matches(':hover')) {
+          if (e.key === 'ArrowLeft') prevSlide();
+          else if (e.key === 'ArrowRight') nextSlide();
+        }
+      });
+
+      updateCarousel();
+    })();
+  </script>
+
+</div>
+"

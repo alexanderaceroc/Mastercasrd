@@ -1,0 +1,61 @@
+{
+  "name": "WPP MEDIA Dashboard Theme",
+  "dataColors": [
+    "#B0F467",
+    "#2F5597",
+    "#000050",
+    "#93DFE3",
+    "#1F4E79",
+    "#5465FF",
+    "#788BFF",
+    "#00DBEE",
+    "#FCFE67"
+  ],
+  "background": "#F2F2F2",
+  "foreground": "#333333",
+  "tableAccent": "#4F81BD",
+  "visualStyles": {
+    "*": {
+      "*": {
+        "title": [
+          {
+            "color": { "solid": { "color": "#2F5597" } },
+            "fontSize": 14,
+            "fontFamily": "WPP Bold, "
+          }
+        ],
+        "labels": [
+          {
+            "color": { "solid": { "color": "#404040" } }
+          }
+        ],
+        "background": [
+          {
+            "color": { "solid": { "color": "#FFFFFF" } },
+            "transparency": 5
+          }
+        ]
+      }
+    },
+    "card": {
+      "*": {
+        "labels": [
+          {
+            "color": { "solid": { "color": "#2F5597" } },
+            "fontSize": 26
+          }
+        ]
+      }
+    },
+    "slicer": {
+      "*": {
+        "background": [
+          {
+            "color": { "solid": { "color": "#E6EEF8" } },
+            "transparency": 10
+          }
+        ]
+      }
+    }
+  }
+}
